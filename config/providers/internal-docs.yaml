@@ -1,0 +1,7 @@
+id: internal-docs
+require_proxy: false
+domains: [.docs.example.com]
+action: SYSTEM
+priority: 50
+reason: Example internal documentation domains using default system routing.
+probe_domains: [dev.docs.example.com]

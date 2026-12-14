@@ -1,0 +1,27 @@
+# Replace YOUR_AGENT_USER and /home/YOUR_AGENT_USER before preview/apply.
+# Use only the same user whose native transcripts were explicitly authorized.
+[Unit]
+Description=AegisRoute private offline native context collector
+After=local-fs.target
+
+[Service]
+Type=simple
+User=YOUR_AGENT_USER
+ExecStart=/home/YOUR_AGENT_USER/.local/share/AegisRoute/remote/venv/bin/python -m aegis.context.remote collect --store /home/YOUR_AGENT_USER/.local/share/AegisRoute/remote/buffer.sqlite3
+WorkingDirectory=/home/YOUR_AGENT_USER/.local/share/AegisRoute/remote
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=90
+UMask=0077
+Nice=10
+NoNewPrivileges=true
+PrivateNetwork=true
+RestrictAddressFamilies=AF_UNIX
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/YOUR_AGENT_USER/.local/share/AegisRoute/remote
+InaccessiblePaths=-/home/YOUR_AGENT_USER/.ssh -/home/YOUR_AGENT_USER/.codex/auth.json -/home/YOUR_AGENT_USER/.claude/.credentials.json
+UnsetEnvironment=ANTHROPIC_API_KEY OPENAI_API_KEY CLAUDE_CODE_OAUTH_TOKEN
+
+[Install]
+WantedBy=multi-user.target

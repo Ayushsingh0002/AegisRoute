@@ -1,0 +1,27 @@
+# Example declarative agent orchestration profiles for AegisRoute.
+# Copy to config/agents.yaml (gitignored) or pass --agents <path>.
+# Every profile runs direct by default; set proxy_url only if you want to route
+# a specific agent through an external HTTP/SOCKS5 proxy you already operate.
+
+schema_version: 1
+
+profiles:
+  codex:
+    command: ["codex"]
+    provider: openai
+    workspace: "."
+    proxy_url: null
+    require_proxy: false
+    handoff_budget: 12000
+    description: "OpenAI Codex CLI with optional local handoff injection"
+    env: {}
+
+  claude:
+    command: ["claude"]
+    provider: anthropic
+    workspace: "."
+    proxy_url: null
+    require_proxy: false
+    handoff_budget: 12000
+    description: "Anthropic Claude Code CLI with optional local handoff injection"
+    env: {}

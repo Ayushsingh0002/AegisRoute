@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aegis-route"
+version = "0.1.0"
+description = "Local-first AI agent memory, cross-agent handoff & MCP server, and optional external proxy support."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12"
+keywords = ["ai-agents", "codex", "claude-code", "mcp", "context", "memory", "handoff", "sqlite"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Libraries :: Application Frameworks",
+    "Topic :: Utilities",
+]
+dependencies = [
+    "typer>=0.16,<1",
+    "pydantic>=2.10,<3",
+    "PyYAML>=6.0.2,<7",
+]
+
+[project.optional-dependencies]
+crypto = ["cryptography>=42,<47"]
+dev = ["pytest>=8,<10", "cryptography>=42,<47"]
+
+[project.urls]
+Homepage = "https://github.com/peremya4/AegisRoute"
+Repository = "https://github.com/peremya4/AegisRoute"
+Issues = "https://github.com/peremya4/AegisRoute/issues"
+
+[project.scripts]
+aegis = "aegis.cli:app"
+aegis-mcp = "aegis.mcp.server:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.data-files]
+"share/aegis" = [
+    "scripts/doctor.ps1",
+    "scripts/aegis-route-context.service.example",
+    "scripts/aegis-route-context.system.service.example",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

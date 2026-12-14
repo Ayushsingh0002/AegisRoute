@@ -1,0 +1,42 @@
+# Optional routing and external proxy policy for AegisRoute.
+# Copy to config/policies.yaml (gitignored) to customize locally.
+# Core context capture, offline FTS5 search, handoffs, and the MCP server do NOT require a proxy.
+
+schema_version: 1
+default_action: SYSTEM
+provider_files:
+  - providers/example-api.yaml
+  - providers/internal-docs.yaml
+
+domain_groups:
+  local-docs:
+    - docs.example.com
+
+rules:
+  - id: docs-direct
+    groups: [local-docs]
+    action: DIRECT
+    priority: 20
+    reason: Example direct route for internal documentation.
+  - id: blocked-example
+    domains: [blocked.example.com]
+    action: BLOCK
+    priority: 30
+    reason: Example explicit block rule.
+
+# Optional external HTTP/HTTPS/SOCKS5 proxy (no embedded credentials).
+# Leave url: null to run completely direct with zero proxy dependencies.
+proxy:
+  url: null
+  no_proxy:
+    - localhost
+    - 127.0.0.1
+    - "::1"
+  require_reachable: false
+
+diagnostics:
+  http_proxy_url: null
+  timeout: 3
+  online_deadline: 30
+  ipv4_endpoint: https://api.ipify.org/
+  ipv6_endpoint: https://api6.ipify.org/

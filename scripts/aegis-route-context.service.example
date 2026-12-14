@@ -1,0 +1,13 @@
+[Unit]
+Description=AegisRoute native context collector (no provider authentication)
+
+[Service]
+Type=simple
+ExecStart=%h/.local/share/AegisRoute/remote/venv/bin/python -m aegis.context.remote collect --store %h/.local/share/AegisRoute/remote/buffer.sqlite3
+Restart=on-failure
+RestartSec=5
+UMask=0077
+UnsetEnvironment=ANTHROPIC_API_KEY OPENAI_API_KEY CLAUDE_CODE_OAUTH_TOKEN
+
+[Install]
+WantedBy=default.target

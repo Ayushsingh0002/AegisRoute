@@ -1,0 +1,7 @@
+id: example-api
+require_proxy: true
+domains: [.api.example.com]
+action: PROXY
+priority: 100
+reason: Example endpoint profile routed through an optional corporate or local proxy.
+probe_domains: [v1.api.example.com]
