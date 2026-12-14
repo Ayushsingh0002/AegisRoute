@@ -245,6 +245,7 @@ def test_supervisor_adopts_but_does_not_stop_manual_worker(setup, retained_captu
     store = SQLiteStore(Path(config.store))
     child = watch.start_capture(config.sources[0].adapter(), store, interval=0.1)
     try:
+        wait_for(lambda: watch.capture_status(store.path, "codex")["state"] == "running")
         startup.run_supervisor(path, duration=0.2, interval=0.05)
         status = startup.supervisor_status(path)
         assert not status["children"]["codex"]["owned"]
@@ -280,6 +281,7 @@ def test_scope_mismatch_does_not_capture_or_stop_other_scope(setup, retained_cap
     adapter.namespace = "other"
     child = watch.start_capture(adapter, store, interval=0.1)
     try:
+        wait_for(lambda: watch.capture_status(store.path, "codex")["state"] == "running")
         startup.run_supervisor(path, duration=0.2, interval=0.05)
         assert startup.supervisor_status(path)["children"]["codex"]["state"] == "configuration_mismatch"
         assert watch.capture_status(store.path, "codex")["instance"] == child["instance"]
