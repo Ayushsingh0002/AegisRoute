@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
+from platform import python_version
 import sys
 
 from pydantic import ValidationError
@@ -99,9 +100,12 @@ def main_options(
 
 
 @app.command("version")
-def version_command() -> None:
+def version_command(as_json: bool = typer.Option(False, "--json", help="Print a JSON receipt.")) -> None:
     """Print the installed AegisRoute version."""
-    typer.echo(__version__)
+    if as_json:
+        typer.echo(json.dumps({"version": __version__, "python": python_version()}))
+    else:
+        typer.echo(__version__)
 
 
 # ---------------------------------------------------------------------------
@@ -543,6 +547,7 @@ def handoff_command(
     budget: int = typer.Option(12_000, "--budget"),
     output: Path | None = typer.Option(None, "--output"),
     store: Path | None = typer.Option(None, "--store"),
+    as_json: bool = typer.Option(False, "--json", help="Print a JSON receipt."),
 ) -> None:
     """Build a provenance-backed Markdown handoff brief for another agent."""
     try:
@@ -559,13 +564,22 @@ def handoff_command(
             conversation=conversation,
             workspace=workspace,
         )
-        if output:
+        if output is not None:
             publish(output, content.encode("utf-8"))
+        if as_json:
+            typer.echo(json.dumps({
+                "target": target,
+                "output": str(output.resolve()) if output is not None else None,
+                "content": content,
+                "characters": len(content),
+            }, ensure_ascii=False))
+        elif output is not None:
             typer.echo(f"Handoff saved: {output.resolve()}; not sent")
         else:
             typer.echo(content, nl=False)
     except (ContextError, OSError, ValidationError) as error:
-        typer.echo(str(error) if isinstance(error, ContextError) else "Cannot create handoff; details omitted", err=True)
+        message = str(error) if isinstance(error, ContextError) else "Cannot create handoff; details omitted"
+        typer.echo(json.dumps({"error": message}) if as_json else message, err=not as_json)
         raise typer.Exit(2) from None
 
 

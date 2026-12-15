@@ -113,6 +113,11 @@ aegis agent handoff-create codex --task "Review MCP error handling" --json
 aegis agent handoffs
 ```
 
+For scripting, `aegis version --json` prints the AegisRoute and Python versions.
+Add `--json` to `aegis handoff` for the Markdown content, target, character
+count, and resolved output path (or `null` without `--output`). It still only
+builds a local handoff; it does not send it to another agent.
+
 ### 3. Connect AegisRoute to Codex or Claude Code via MCP
 
 Generate a ready-to-paste client snippet (read-only; prints to stdout without touching config files):

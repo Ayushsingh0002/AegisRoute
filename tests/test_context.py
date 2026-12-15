@@ -166,3 +166,63 @@ def test_cli_import_query_snapshot_and_restore(context_export, tmp_path):
         assert isinstance(json.loads(output.output), dict)
     output = runner.invoke(app, ["handoff", "codex", "--task", "storage", "--store", store])
     assert output.exit_code == 0 and "deterministic" in output.output
+
+
+def test_cli_version_json():
+    from platform import python_version
+
+    from aegis import __version__
+
+    runner = CliRunner()
+    plain = runner.invoke(app, ["version"])
+    assert plain.exit_code == 0
+    assert plain.stdout == f"{__version__}\n"
+    receipt = runner.invoke(app, ["version", "--json"])
+    assert receipt.exit_code == 0, receipt.output
+    assert receipt.stderr == ""
+    assert json.loads(receipt.stdout) == {"version": __version__, "python": python_version()}
+
+
+def test_cli_handoff_json(tmp_path):
+    runner = CliRunner()
+    args = ["handoff", "codex", "--task", "Continue café notes", "--store", str(tmp_path / "store.sqlite3")]
+    plain = runner.invoke(app, args)
+    assert plain.exit_code == 0, plain.output
+    assert plain.stdout.startswith("# AegisRoute context handoff\n")
+    assert "Continue café notes" in plain.stdout
+    for destination in (None, tmp_path / "handoff.md"):
+        output_args = ["--output", str(destination)] if destination is not None else []
+        receipt = runner.invoke(app, args + output_args + ["--json"])
+        assert receipt.exit_code == 0, receipt.output
+        assert receipt.stderr == ""
+        assert json.loads(receipt.stdout) == {
+            "target": "codex",
+            "output": str(destination.resolve()) if destination is not None else None,
+            "content": plain.stdout,
+            "characters": len(plain.stdout),
+        }
+        if destination is not None:
+            assert destination.read_bytes() == plain.stdout.encode("utf-8")
+
+
+@pytest.mark.parametrize("target, task, collision, message", [
+    ("unsupported", True, False, "Supported handoff targets: codex, claude, chatgpt, generic"),
+    ("codex", False, False, "Handoff requires --task or --topic"),
+    ("codex", True, True, "Cannot publish output; existing files are never overwritten"),
+])
+def test_cli_handoff_json_error(tmp_path, target, task, collision, message):
+    args = ["handoff", target, "--store", str(tmp_path / "store.sqlite3")]
+    if task:
+        args += ["--task", "Continue notes"]
+    if collision:
+        destination = tmp_path / "handoff.md"
+        destination.write_text("original", encoding="utf-8")
+        args += ["--output", str(destination)]
+    runner = CliRunner()
+    plain = runner.invoke(app, args)
+    assert plain.exit_code == 2 and plain.stdout == "" and plain.stderr == message + "\n"
+    receipt = runner.invoke(app, args + ["--json"])
+    assert receipt.exit_code == 2 and receipt.stderr == ""
+    assert json.loads(receipt.stdout) == {"error": message}
+    if collision:
+        assert destination.read_text(encoding="utf-8") == "original"
